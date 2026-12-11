@@ -53,3 +53,4 @@ jobs:
           AMVERA_USERNAME: ${{ secrets.AMVERA_USERNAME }}
           AMVERA_PASSWORD: ${{ secrets.AMVERA_PASSWORD }}
         run: bash scripts/deploy-amvera.sh
+
