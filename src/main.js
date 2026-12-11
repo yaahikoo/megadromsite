@@ -2,8 +2,10 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
 import { clubs, routeLinks, phoneHref } from "./clubs.js";
+import { createDetailsPanel } from "./details-panel.js";
 
 const icons = {
+  image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   monitor:
     '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
@@ -64,24 +66,38 @@ cardContainer.innerHTML = clubs
       <div class="card-meta"><span>${icon("monitor")} <strong>${c.computers}</strong> ПК</span><span class="card-hours">${icon("clock")} 24/7</span></div>
       <a class="phone" href="${phoneHref(c.phone)}">${icon("phone")} ${c.phone}</a>
       <button class="route-button" data-route="${c.id}">${icon("route")} Построить маршрут</button>
+      <button class="details-button" data-details="${c.id}" aria-haspopup="dialog" aria-controls="club-details">Посмотреть подробнее <span aria-hidden="true">↗</span></button>
     </div>
   </article>
 `,
   )
   .join("");
 
+const detailsPanel = createDetailsPanel({ icon });
+cardContainer.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-details]");
+  if (!button) return;
+  clearTimeout(hideTimer);
+  detailsPanel.open(clubs.find((club) => club.id === button.dataset.details));
+});
+
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const smallScreen = window.matchMedia("(max-width: 760px)");
 const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
 let hideTimer;
 let selectedClub = null;
+// Rectangular navigation area around Yekaterinburg, not an administrative border.
+const cityBounds = L.latLngBounds([56.72, 60.4], [56.96, 60.85]);
 const map = L.map("map", {
   zoomControl: false,
   attributionControl: true,
   zoomSnap: 0.1,
   zoomDelta: 0.5,
-  minZoom: 10,
+  minZoom: 11.5,
   maxZoom: 18,
+  maxBounds: cityBounds,
+  maxBoundsViscosity: 1,
+  bounceAtZoomLimits: false,
   scrollWheelZoom: true,
 });
 map.attributionControl.setPrefix(false);
@@ -89,6 +105,8 @@ const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution:
     '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
   maxZoom: 19,
+  noWrap: true,
+  bounds: cityBounds,
 }).addTo(map);
 let tilesLoaded = 0;
 let tilesFailed = 0;
@@ -146,7 +164,21 @@ clubs.forEach((c) => {
   markers.set(c.id, marker);
 });
 
+function updateZoomLimit() {
+  // Keep the entire viewport inside the city area, including after resizing.
+  // Project at a fixed zoom so a previous minimum cannot affect this calculation.
+  const extent = L.bounds(
+    map.project(cityBounds.getSouthWest(), 0),
+    map.project(cityBounds.getNorthEast(), 0),
+  ).getSize();
+  const viewport = map.getSize();
+  const scale = Math.max(viewport.x / extent.x, viewport.y / extent.y);
+  const zoom = Math.ceil(map.getScaleZoom(scale, 0) * 10) / 10;
+  map.setMinZoom(Math.max(11.5, zoom));
+}
+
 function fitAll() {
+  updateZoomLimit();
   map.fitBounds(L.latLngBounds(clubs.map((c) => c.coords)), {
     paddingTopLeft: smallScreen.matches ? [65, 60] : [100, 65],
     paddingBottomRight: smallScreen.matches ? [65, 100] : [100, 90],
@@ -190,7 +222,7 @@ function openClub(id) {
 }
 function closeClub() {
   clearTimeout(hideTimer);
-  if (document.querySelector(".route-dialog").open) return;
+  if (document.querySelector("dialog[open]")) return;
   selectedClub = null;
   stage.classList.remove("has-selection");
   document.querySelectorAll(".club-card").forEach((card) => {
@@ -220,7 +252,7 @@ document.querySelectorAll(".club-card").forEach((card) => {
   card.addEventListener("focusout", (event) => {
     if (
       !card.contains(event.relatedTarget) &&
-      !document.querySelector(".route-dialog").open
+      !document.querySelector("dialog[open]")
     )
       scheduleClose();
   });
@@ -229,7 +261,7 @@ document
   .querySelectorAll("[data-close]")
   .forEach((button) => button.addEventListener("click", () => closeClub()));
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !document.querySelector(".route-dialog").open)
+  if (event.key === "Escape" && !document.querySelector("dialog[open]"))
     closeClub();
 });
 document
@@ -238,6 +270,12 @@ document
 document
   .querySelector("#zoom-out")
   .addEventListener("click", () => map.zoomOut());
+function updateZoomButtons() {
+  document.querySelector("#zoom-out").disabled = map.getZoom() <= map.getMinZoom();
+  document.querySelector("#zoom-in").disabled = map.getZoom() >= map.getMaxZoom();
+}
+map.on("zoomend zoomlevelschange", updateZoomButtons);
+updateZoomButtons();
 document.querySelector("#reset-map").addEventListener("click", () => {
   closeClub();
   fitAll();
@@ -245,8 +283,9 @@ document.querySelector("#reset-map").addEventListener("click", () => {
 
 const dialog = document.querySelector(".route-dialog");
 let routeTrigger;
-document.querySelectorAll("[data-route]").forEach((button) =>
-  button.addEventListener("click", () => {
+document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-route]");
+    if (!button) return;
     const club = clubs.find((c) => c.id === button.dataset.route);
     const links = routeLinks(club);
     clearTimeout(hideTimer);
@@ -257,8 +296,7 @@ document.querySelectorAll("[data-route]").forEach((button) =>
     document.querySelector("#dgis-link").href = links.dgis;
     dialog.style.setProperty("--club-color", club.color);
     dialog.showModal();
-  }),
-);
+});
 document
   .querySelector(".dialog-close")
   .addEventListener("click", () => dialog.close());
@@ -280,6 +318,8 @@ dialog.addEventListener("close", () =>
 
 const resizeObserver = new ResizeObserver(() => {
   map.invalidateSize();
+  updateZoomLimit();
+  map.panInsideBounds(cityBounds, { animate: false });
   queueLayout();
 });
 resizeObserver.observe(document.querySelector("#map"));

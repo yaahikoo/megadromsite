@@ -11,6 +11,10 @@
   --muted: #a0a89f;
   --border: #ffffff18;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-reveal: 520ms;
+  --motion-panel: 600ms;
+  --motion-hover: 320ms;
 }
 * {
   box-sizing: border-box;
@@ -315,7 +319,7 @@ button:active,
   box-shadow:
     0 0 0 7px color-mix(in srgb, var(--club-color) 9%, transparent),
     0 2px 8px #0006;
-  transition: transform 180ms var(--ease);
+  transition: transform var(--motion-hover) var(--ease-soft);
 }
 .pin-circle svg {
   width: 26px;
@@ -372,6 +376,13 @@ button:active,
 .square-button:hover {
   background: #323b2c;
   color: #fff;
+}
+.square-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+  background: #20251ff5;
+  color: #c9d1c3;
 }
 .map-controls .square-button + .square-button {
   border-top: 1px solid var(--border);
@@ -556,16 +567,16 @@ button:active,
   opacity: 0;
   transform: translateY(8px);
   transition:
-    opacity 150ms ease-in,
-    transform 150ms ease-in,
-    display 150ms allow-discrete,
-    overlay 150ms allow-discrete;
+    opacity 320ms ease,
+    transform 380ms var(--ease-soft),
+    display 380ms allow-discrete,
+    overlay 380ms allow-discrete;
 }
 .route-dialog[open] {
   opacity: 1;
   transform: translateY(0);
-  transition-duration: 220ms;
-  transition-timing-function: var(--ease);
+  transition-duration: var(--motion-reveal);
+  transition-timing-function: var(--ease-soft);
 }
 @starting-style {
   .route-dialog[open] {
@@ -575,7 +586,7 @@ button:active,
 }
 @media (prefers-reduced-motion: no-preference) {
   .club-card:not([hidden]) .card-inner {
-    animation: card-enter 200ms var(--ease) both;
+    animation: card-enter var(--motion-reveal) var(--ease-soft) both;
   }
   @keyframes card-enter {
     from {

@@ -1,5 +1,5 @@
 // Coordinates and capacities: the linked club profiles, checked 11 December 2026.
-// Colors are editable presentation accents, not verified official branch colors.
+// Branch colors supplied by the owner: green, blue, purple, lime, yellow, gray.
 export const clubs = [
   {
     id: "vaynera",
@@ -10,7 +10,7 @@ export const clubs = [
     computers: 115,
     phone: "+7 (343) 224-24-24",
     coords: [56.832176, 60.596684],
-    color: "#b5ee67",
+    color: "#45ce78",
     source:
       "https://langame.ru/799447912_computerniy_club_megadrom_ekaterinburg",
   },
@@ -23,7 +23,7 @@ export const clubs = [
     computers: 80,
     phone: "+7 (343) 300-55-66",
     coords: [56.863488, 60.630766],
-    color: "#b5a0ff",
+    color: "#5c9dff",
     source:
       "https://langame.ru/799452444_computerniy_club_megadrom-park-xaus_ekaterinburg",
   },
@@ -36,7 +36,7 @@ export const clubs = [
     computers: 71,
     phone: "+7 (343) 226-49-78",
     coords: [56.897266, 60.602289],
-    color: "#ffac72",
+    color: "#b18aff",
     source:
       "https://langame.ru/799448563_computerniy_club_megadrom-staxanovskaya_ekaterinburg",
   },
@@ -49,7 +49,7 @@ export const clubs = [
     computers: 70,
     phone: "+7 (343) 288-44-22",
     coords: [56.835421, 60.690046],
-    color: "#73c7ff",
+    color: "#b5ee67",
     source:
       "https://langame.ru/799456307_computerniy_club_megadrom_ekaterinburg",
   },
@@ -62,7 +62,7 @@ export const clubs = [
     computers: 43,
     phone: "+7 (922) 223-81-99",
     coords: [56.801444, 60.611282],
-    color: "#f3d16f",
+    color: "#f4d45c",
     source:
       "https://langame.ru/799454821_computerniy_club_megadrom_ekaterinburg",
   },
@@ -75,7 +75,7 @@ export const clubs = [
     computers: 39,
     phone: "+7 (993) 513-37-33",
     coords: [56.792843, 60.630434],
-    color: "#72e1c4",
+    color: "#b5b8bd",
     source: "https://langame.ru/799453705_computerniy_club_1337_ekaterinburg",
   },
 ];

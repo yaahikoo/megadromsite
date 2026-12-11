@@ -1,0 +1,55 @@
+name: Test and deploy to Amvera
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: amvera-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Test Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build production image and run tests
+        run: docker build --tag "megadrom:$GITHUB_SHA" .
+      - name: Test production HTTP server
+        run: |
+          docker run --detach --rm --name megadrom-smoke --memory=128m --cpus=0.5 -p 127.0.0.1:8080:80 "megadrom:$GITHUB_SHA"
+          curl --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/healthz
+          node scripts/smoke-test.mjs http://127.0.0.1:8080
+      - name: Scan runtime image
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "megadrom:$GITHUB_SHA"
+      - name: Stop test container
+        if: always()
+        run: docker rm --force megadrom-smoke || true
+
+  deploy:
+    name: Push to Amvera
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Deploy main to Amvera master
+        env:
+          AMVERA_USERNAME: ${{ secrets.AMVERA_USERNAME }}
+          AMVERA_PASSWORD: ${{ secrets.AMVERA_PASSWORD }}
+        run: bash scripts/deploy-amvera.sh
