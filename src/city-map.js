@@ -1,6 +1,25 @@
-
 // Adapted from ekaterinburg-map.html. Club data is stored as latitude, longitude.
-const cityBounds = [[60.20, 56.59], [61.03, 57.04]];
+// Half the original 0.83° × 0.45° extent, centred on the six clubs.
+const cityBounds = [[60.436, 56.7325], [60.851, 56.9575]];
+// If an axis is wider than the city at overview zoom, keep it centred
+// instead of forcing a zoom that would crop clubs on the other axis.
+export function cityCamera(MercatorCoordinate, viewport, minZoom) {
+  const sw = MercatorCoordinate.fromLngLat(cityBounds[0]);
+  const ne = MercatorCoordinate.fromLngLat(cityBounds[1]);
+  function constrainAxis(value, min, max, half) {
+    if (half * 2 >= max - min) return (min + max) / 2;
+    return Math.max(min + half, Math.min(value, max - half));
+  }
+  return (center, requestedZoom) => {
+    const zoom = Math.min(19, Math.max(minZoom, requestedZoom));
+    const point = MercatorCoordinate.fromLngLat(center);
+    const worldSize = 512 * 2 ** zoom;
+    point.x = constrainAxis(point.x, sw.x, ne.x, viewport.clientWidth / (2 * worldSize));
+    point.y = constrainAxis(point.y, ne.y, sw.y, viewport.clientHeight / (2 * worldSize));
+    return { center: point.toLngLat(), zoom };
+  };
+}
+
 const styleUrl = "https://tiles.openfreemap.org/styles/dark";
 const coords = ({ coords: [lat, lng] }) => [lng, lat];
 
@@ -33,7 +52,7 @@ export async function mountCityMap(clubs, elements, closeCard, layout) {
   document.querySelector("#retry-map").onclick = () => location.reload();
   let map;
   try {
-    const { Map: CityMap, Marker, ScaleControl, AttributionControl, LngLatBounds } = (await import("maplibre-gl")).default;
+    const { Map: CityMap, Marker, ScaleControl, AttributionControl, LngLatBounds, MercatorCoordinate } = (await import("maplibre-gl")).default;
     map = new CityMap({
       container: host, center: [60.6057, 56.8389], zoom: 11.6, minZoom: 9, maxZoom: 19,
       maxBounds: cityBounds, renderWorldCopies: false, dragRotate: false,
@@ -54,7 +73,9 @@ export async function mountCityMap(clubs, elements, closeCard, layout) {
       const padding = { top: 58, bottom: 92, left: narrow ? 54 : 86, right: narrow ? 54 : 86 };
       const camera = map.cameraForBounds(bounds, { padding, maxZoom: 12.4 });
       if (!camera) return;
-      map.setMinZoom(Math.max(9, camera.zoom - 0.22));
+      const minZoom = Math.max(9, camera.zoom - 0.22);
+      map.setTransformConstrain(cityCamera(MercatorCoordinate, host, minZoom));
+      map.setMinZoom(minZoom);
       map.easeTo({ ...camera, duration: animate ? duration() : 0 });
     }
     const plus = document.querySelector("#zoom-in");
