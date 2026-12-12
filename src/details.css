@@ -100,9 +100,6 @@
 .photo-dialog .photo-credit { text-align: center; }
 @starting-style { .club-details[open] { opacity: 0; transform: translateX(36px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .club-details[open] .hero-copy { animation: details-enter var(--motion-panel) 80ms var(--ease-soft) both; }
-  .club-details[open] .details-reveal { animation: details-enter var(--motion-panel) 120ms var(--ease-soft) both; }
-  .club-details[open] .zones-section { animation-delay: 180ms; }
   .zone-card[open] .zone-configuration { animation: config-enter 420ms ease both; }
   .photo-dialog[open] { animation: details-enter var(--motion-reveal) var(--ease-soft); }
   @keyframes details-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
@@ -124,4 +121,48 @@
   .details-button:hover span, .club-gallery button:hover img { transform: none; }
   .zone-plus, .club-gallery img, .details-button span { transition: none; }
   @starting-style { .club-details[open] { opacity: 0; transform: none; } }
+}
+.hero-copy h1, .section-heading h2, .club-stats strong {
+  font-family: "Unbounded Variable", sans-serif;
+  font-weight: 650;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.hero-copy h1 { font-size: clamp(26px, 7.3vw, 42px); line-height: 1.17; }
+.section-heading h2 { font-size: clamp(18px, 4.7vw, 23px); line-height: 1.25; }
+.club-stats strong { font-size: clamp(20px, 5vw, 27px); }
+.club-stats span { font-size: 12px; }
+.zone-number, .zone-title small, .zone-preview, .zone-configuration dd { font-variant-numeric: tabular-nums; }
+.zone-title small, .zone-preview { font-size: 12px; }
+.zone-configuration dl > div { font-size: 13px; grid-template-columns: minmax(84px, 29%) 1fr; }
+.zone-contact { display: flex; align-items: center; gap: 8px; color: var(--club-color); font-size: 13px; padding: 8px 0; }
+.photo-view { overflow: hidden; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.photo-view img { grid-area: 1 / 1; }
+.club-gallery button { contain: paint; }
+@media (prefers-reduced-motion: no-preference) {
+  .club-details::backdrop, .photo-dialog::backdrop {
+    transition: opacity 460ms ease, display 460ms allow-discrete, overlay 460ms allow-discrete;
+    opacity: 0;
+  }
+  dialog[open]::backdrop { opacity: 1; }
+  @starting-style { dialog[open]::backdrop { opacity: 0; } }
+  .zone-card[open] dl > div { animation: details-enter 500ms var(--ease-soft) backwards; }
+  .zone-card[open] dl > div:nth-child(n+3) { animation-delay: 65ms; }
+  .zone-card[open] dl > div:nth-child(n+6) { animation-delay: 130ms; }
+  .social-links a > span:last-child { transition: transform 450ms var(--ease-soft); }
+  .social-links a:hover > span:last-child { transform: translate(2px, -2px); }
+  @supports (interpolate-size: allow-keywords) {
+    .zone-card::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 480ms var(--ease-soft), content-visibility 480ms allow-discrete;
+    }
+    .zone-card[open]::details-content { block-size: auto; }
+  }
+}
+@media (max-width: 430px) {
+  .club-stats > div { padding-left: 10px; }
+  .club-stats span { font-size: 11px; }
+  .details-footer .route-button { font-size: 12px; }
 }

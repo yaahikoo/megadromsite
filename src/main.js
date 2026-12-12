@@ -1,5 +1,8 @@
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/unbounded";
+import { mountCityMap } from "./city-map.js";
+import { intro } from "./motion.js";
 import "./style.css";
 import { clubs, routeLinks, phoneHref } from "./clubs.js";
 import { createDetailsPanel } from "./details-panel.js";
@@ -81,76 +84,30 @@ cardContainer.addEventListener("click", (event) => {
   detailsPanel.open(clubs.find((club) => club.id === button.dataset.details));
 });
 
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 const smallScreen = window.matchMedia("(max-width: 760px)");
 const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
 let hideTimer;
 let selectedClub = null;
-// Rectangular navigation area around Yekaterinburg, not an administrative border.
-const cityBounds = L.latLngBounds([56.72, 60.4], [56.96, 60.85]);
-const map = L.map("map", {
-  zoomControl: false,
-  attributionControl: true,
-  zoomSnap: 0.1,
-  zoomDelta: 0.5,
-  minZoom: 11.5,
-  maxZoom: 18,
-  maxBounds: cityBounds,
-  maxBoundsViscosity: 1,
-  bounceAtZoomLimits: false,
-  scrollWheelZoom: true,
-});
-map.attributionControl.setPrefix(false);
-const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  attribution:
-    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-  maxZoom: 19,
-  noWrap: true,
-  bounds: cityBounds,
-}).addTo(map);
-let tilesLoaded = 0;
-let tilesFailed = 0;
-tiles.on("tileload", () => {
-  tilesLoaded++;
-  document.querySelector("#map-error").hidden = true;
-});
-tiles.on("tileerror", () => {
-  tilesFailed++;
-  if (tilesFailed > 3 && !tilesLoaded)
-    document.querySelector("#map-error").hidden = false;
-});
-document.querySelector("#retry-map").addEventListener("click", () => {
-  tilesFailed = 0;
-  tilesLoaded = 0;
-  tiles.redraw();
-});
-
 const markers = new Map();
 const stage = document.querySelector(".stage");
-fitAll();
 clubs.forEach((c) => {
-  const marker = L.marker(c.coords, {
-    icon: L.divIcon({
-      className: "club-marker",
-      html: `<span class="pin-circle" style="--club-color:${c.color}">${c.id === "leet" ? "<b>1337</b>" : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 19V5l9 6 9-6v14M7 18v-6l5 3 5-3v6"/></svg>'}</span><span class="pin-label">${c.area}</span>`,
-      iconSize: [44, 44],
-      iconAnchor: [22, 22],
-    }),
-    title: `${c.name} — ${c.address}`,
-    alt: `${c.name}, ${c.address}`,
-    riseOnHover: true,
-  }).addTo(map);
-  marker.on("mouseover", () => {
-    if (canHover.matches) openClub(c.id);
+  const element = document.createElement("button");
+  element.className = "club-marker";
+  element.dataset.id = c.id;
+  element.style.setProperty("--club-color", c.color);
+  element.setAttribute("aria-label", c.name + " " + c.area + ", " + c.address);
+  element.innerHTML = `<span class="pin-content"><span class="pin-circle">${c.id === "leet" ? "<b>1337</b>" : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 19V5l9 6 9-6v14M7 18v-6l5 3 5-3v6"/></svg>'}</span><span class="pin-label">${c.area}</span></span>`;
+  element.addEventListener("pointerenter", event => {
+    if (canHover.matches && event.pointerType !== "touch") openClub(c.id);
   });
-  marker.on("mouseout", () => {
+  element.addEventListener("pointerleave", () => {
     if (canHover.matches) scheduleClose();
   });
-  marker.on("click", (event) => {
-    L.DomEvent.stopPropagation(event.originalEvent);
+  element.addEventListener("click", event => {
+    event.stopPropagation();
     openClub(c.id);
   });
-  const element = marker.getElement();
   element.setAttribute("aria-controls", `card-${c.id}`);
   element.setAttribute("aria-expanded", "false");
   element.addEventListener("focus", () => openClub(c.id));
@@ -161,37 +118,17 @@ clubs.forEach((c) => {
       document.querySelector(`#card-${c.id} .phone`).focus();
     }
   });
-  markers.set(c.id, marker);
+  markers.set(c.id, element);
 });
-
-function updateZoomLimit() {
-  // Keep the entire viewport inside the city area, including after resizing.
-  // Project at a fixed zoom so a previous minimum cannot affect this calculation.
-  const extent = L.bounds(
-    map.project(cityBounds.getSouthWest(), 0),
-    map.project(cityBounds.getNorthEast(), 0),
-  ).getSize();
-  const viewport = map.getSize();
-  const scale = Math.max(viewport.x / extent.x, viewport.y / extent.y);
-  const zoom = Math.ceil(map.getScaleZoom(scale, 0) * 10) / 10;
-  map.setMinZoom(Math.max(11.5, zoom));
-}
-
-function fitAll() {
-  updateZoomLimit();
-  map.fitBounds(L.latLngBounds(clubs.map((c) => c.coords)), {
-    paddingTopLeft: smallScreen.matches ? [65, 60] : [100, 65],
-    paddingBottomRight: smallScreen.matches ? [65, 100] : [100, 90],
-    animate: !reducedMotion.matches,
-  });
-}
 
 function layoutCard() {
   if (!selectedClub || smallScreen.matches) return;
   const club = clubs.find((c) => c.id === selectedClub);
   const card = document.querySelector(`#card-${club.id}`);
-  const point = map.latLngToContainerPoint(club.coords);
-  const size = map.getSize();
+  const pin = markers.get(club.id).getBoundingClientRect();
+  const bounds = stage.getBoundingClientRect();
+  const point = { x: pin.left + pin.width / 2 - bounds.left, y: pin.top + pin.height / 2 - bounds.top };
+  const size = { x: bounds.width, y: bounds.height };
   const width = card.offsetWidth;
   const height = card.offsetHeight;
   let x = point.x + 32;
@@ -204,8 +141,7 @@ function queueLayout() {
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(layoutCard);
 }
-map.on("move zoom resize", queueLayout);
-map.on("click", () => closeClub());
+
 
 function openClub(id) {
   clearTimeout(hideTimer);
@@ -215,8 +151,8 @@ function openClub(id) {
     card.hidden = card.dataset.club !== id;
   });
   markers.forEach((marker, key) => {
-    marker.getElement()?.classList.toggle("is-selected", key === id);
-    marker.getElement()?.setAttribute("aria-expanded", String(key === id));
+    marker.classList.toggle("is-selected", key === id);
+    marker.setAttribute("aria-expanded", String(key === id));
   });
   layoutCard();
 }
@@ -229,8 +165,8 @@ function closeClub() {
     card.hidden = true;
   });
   markers.forEach((marker) => {
-    marker.getElement()?.classList.remove("is-selected");
-    marker.getElement()?.setAttribute("aria-expanded", "false");
+    marker.classList.remove("is-selected");
+    marker.setAttribute("aria-expanded", "false");
   });
 }
 function scheduleClose() {
@@ -264,23 +200,6 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !document.querySelector("dialog[open]"))
     closeClub();
 });
-document
-  .querySelector("#zoom-in")
-  .addEventListener("click", () => map.zoomIn());
-document
-  .querySelector("#zoom-out")
-  .addEventListener("click", () => map.zoomOut());
-function updateZoomButtons() {
-  document.querySelector("#zoom-out").disabled = map.getZoom() <= map.getMinZoom();
-  document.querySelector("#zoom-in").disabled = map.getZoom() >= map.getMaxZoom();
-}
-map.on("zoomend zoomlevelschange", updateZoomButtons);
-updateZoomButtons();
-document.querySelector("#reset-map").addEventListener("click", () => {
-  closeClub();
-  fitAll();
-});
-
 const dialog = document.querySelector(".route-dialog");
 let routeTrigger;
 document.addEventListener("click", (event) => {
@@ -316,16 +235,5 @@ dialog.addEventListener("close", () =>
   routeTrigger?.focus({ preventScroll: true }),
 );
 
-const resizeObserver = new ResizeObserver(() => {
-  map.invalidateSize();
-  updateZoomLimit();
-  map.panInsideBounds(cityBounds, { animate: false });
-  queueLayout();
-});
-resizeObserver.observe(document.querySelector("#map"));
-smallScreen.addEventListener("change", () => {
-  map.invalidateSize();
-  fitAll();
-});
-fitAll();
-queueLayout();
+new ResizeObserver(queueLayout).observe(stage);
+mountCityMap(clubs, markers, closeClub, queueLayout).then(intro);

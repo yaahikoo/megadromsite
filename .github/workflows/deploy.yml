@@ -4,17 +4,24 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: megadrom-amvera
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Push to Amvera
-        run: |
-          git remote add amvera https://${{ secrets.AMVERA_USERNAME }}:${{ secrets.AMVERA_PASSWORD }}@git.msk1.amvera.ru/yahiko/megadromsites
-          git push amvera main:master --force
- 
- 
+        env:
+          AMVERA_USERNAME: ${{ secrets.AMVERA_USERNAME }}
+          AMVERA_PASSWORD: ${{ secrets.AMVERA_PASSWORD }}
+        run: bash scripts/deploy-amvera.sh

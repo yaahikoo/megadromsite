@@ -4,21 +4,37 @@ import { readFileSync } from "node:fs";
 import { clubs } from "../src/clubs.js";
 import { clubDetails } from "../src/club-details-data.js";
 
-// Catch accidental mixing of adjacent branches when updating equipment and photos.
-test("zone capacities reconcile with all six clubs and every setup is complete", () => {
+test("club equipment and known capacities are internally consistent", () => {
   assert.deepEqual(Object.keys(clubDetails).sort(), clubs.map(c => c.id).sort());
   for (const club of clubs) {
     const { zones } = clubDetails[club.id];
-    assert.equal(zones.reduce((total, zone) => total + zone.seats, 0), club.computers, club.area);
+    const seats = zones.filter(zone => zone.seats !== undefined).map(zone => zone.seats);
+    assert.ok(seats.every(count => Number.isInteger(count) && count > 0));
+    const total = seats.reduce((sum, count) => sum + count, 0);
+    if (club.id === "vaynera" || club.id === "zhbi") assert.ok(total <= club.computers);
+    else assert.equal(total, club.computers, club.area);
     assert.equal(new Set(zones.map(zone => zone.name)).size, zones.length);
     for (const zone of zones) {
-      assert.ok(Number.isInteger(zone.seats) && zone.seats > 0);
-      for (const key of ["cpu", "gpu", "ram", "monitor", "storage", "keyboard", "mouse", "headset", "chair", "internet"]) {
-        assert.ok(zone[key]?.trim(), `${club.area}: ${zone.name} is missing ${key}`);
-      }
+      if (club.id === "zhbi" && !zone.cpu) continue;
+      const required = ["cpu", "gpu", "ram", "monitor", "keyboard", "mouse", "headset"];
+      if (club.id !== "vaynera") required.push("storage", "chair", "internet");
+      for (const key of required) assert.ok(zone[key]?.trim(), club.area + " " + zone.name + ": " + key);
       assert.equal(Number(zone.monitor.match(/(\d+)\s*Гц/)[1]), zone.hz);
     }
   }
+});
+
+test("updated Center and ZhBI hall lists supersede the old directory", () => {
+  const center = clubDetails.vaynera.zones;
+  assert.equal(clubs.find(club => club.id === "vaynera").computers, 113);
+  assert.deepEqual(center.map(zone => zone.name), [
+    "Стандарт", "Киберспорт", "Room 1–3", "Лаундж", "Катка Лаундж", "Буткемп", "Премиум", "Дуо",
+  ]);
+  assert.equal(center.find(zone => zone.name === "Дуо").seats, 2);
+  assert.equal(center.find(zone => zone.name === "Лаундж").hz, 400);
+  assert.deepEqual(clubDetails.zhbi.zones.map(zone => zone.name), [
+    "Стандарт", "Киберспорт", "Лаундж", "Премиум",
+  ]);
 });
 
 test("each gallery ships real JPEG assets with its own Yandex source", () => {

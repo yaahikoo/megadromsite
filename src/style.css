@@ -1,7 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;750;800&display=swap");
-
 :root {
-  font-family: "Manrope", Arial, sans-serif;
+  font-family: "Manrope Variable", Arial, sans-serif;
   color: #f2f4ef;
   background: #101210;
   font-synthesis: none;
@@ -81,12 +79,13 @@ button:active,
   mix-blend-mode: screen;
 }
 .brand > span {
-  font-size: 23px;
+  font: 800 22px/1 "Unbounded Variable", sans-serif;
   letter-spacing: -0.8px;
   font-weight: 800;
   line-height: 1;
 }
 .brand small {
+  font-family: "Manrope Variable", sans-serif;
   display: block;
   color: #9da697;
   font-size: 9px;
@@ -127,30 +126,18 @@ button:active,
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #171c1a;
+  background: #121620;
 }
 #map {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: #171c1a;
+  background: #121620;
 }
-.leaflet-tile-pane {
-  filter: invert(1) hue-rotate(175deg) saturate(0.28) brightness(0.66)
-    contrast(0.95);
-}
-.leaflet-container {
-  font-family: inherit;
-}
-.leaflet-control-attribution {
-  font-size: 10px !important;
-  background: #101310c9 !important;
-  color: #9ba399 !important;
-  padding: 3px 8px !important;
-}
-.leaflet-control-attribution a {
-  color: #a7afa5 !important;
-}
+#map { background: #121620; font: inherit; }
+.maplibregl-ctrl-attrib { background: #161b24e8 !important; color: #c5cad6; }
+.maplibregl-ctrl-attrib a { color: #d8dce6; }
+.maplibregl-ctrl-scale { background: #161b24d9; color: #d8dce6; border-color: #9099ab; }
 .map-shade {
   position: absolute;
   inset: 0;
@@ -169,7 +156,7 @@ button:active,
   z-index: 3;
 }
 .club-card {
-  width: 290px;
+  width: 308px;
   position: absolute;
   top: 0;
   left: 0;
@@ -312,7 +299,7 @@ button:active,
   place-items: center;
   width: 44px;
   height: 44px;
-  background: #172016;
+  background: #101520;
   border: 1.5px solid var(--club-color);
   border-radius: 50%;
   color: var(--club-color);
@@ -343,7 +330,7 @@ button:active,
   font-weight: 600;
   padding: 3px 7px;
   border-radius: 4px;
-  background: #152016e6;
+  background: #111722ef;
   color: #dbe4d6;
   pointer-events: none;
 }
@@ -352,9 +339,8 @@ button:active,
 }
 .map-controls {
   position: absolute;
-  right: 30px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 20px;
+  top: 20px;
   display: flex;
   flex-direction: column;
   z-index: 4;
@@ -631,7 +617,7 @@ button:active,
     height: 38px;
   }
   .brand > span {
-    font-size: 20px;
+    font-size: 17px;
   }
   .brand small {
     font-size: 8px;
@@ -684,7 +670,7 @@ button:active,
   }
   .map-controls {
     right: 16px;
-    top: 40%;
+    top: 16px;
   }
   .square-button {
     width: 36px;
@@ -693,9 +679,7 @@ button:active,
   .map-controls .reset {
     height: 40px;
   }
-  .has-selection .map-controls {
-    top: 26%;
-  }
+  .has-selection .map-controls { visibility: hidden; }
   .footer {
     height: 36px;
     padding: 0 18px;
@@ -708,9 +692,7 @@ button:active,
     font-size: 8px;
     letter-spacing: 0.5px;
   }
-  .leaflet-control-attribution {
-    font-size: 9px !important;
-  }
+
   .map-error {
     width: calc(100% - 32px);
     max-width: none;
@@ -734,7 +716,7 @@ button:active,
     font-size: 10px;
   }
   .brand > span {
-    font-size: 18px;
+    font-size: 14px;
   }
   .brand img {
     width: 32px;
@@ -745,4 +727,71 @@ button:active,
   .club-card h2 {
     font-size: 19px;
   }
+}
+
+.club-marker {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  transition: none;
+  touch-action: manipulation;
+}
+.pin-content { position: relative; display: block; }
+.pin-circle { position: relative; }
+.pin-circle::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px solid var(--club-color);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.pin-label {
+  font: 650 12px/1.35 "Manrope Variable", sans-serif;
+  color: #f0f3fc;
+  padding: 4px 8px;
+  transition: opacity 260ms ease;
+}
+.club-marker[data-id="marta"] .pin-label { left: auto; right: 0; transform: none; }
+.club-marker[data-id="leet"] .pin-label { left: 0; transform: none; }
+.club-marker.is-selected, .club-marker:hover { z-index: 1; }
+.map-fallback {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  place-items: center;
+  padding: 5vh 10vw 12vh;
+  background: radial-gradient(ellipse at center, #202b3d, #121620) !important;
+}
+.card-inner { background: linear-gradient(145deg, color-mix(in srgb, var(--club-color) 9%, #171d28), #171d28 65%); }
+.club-wordmark, .hours { font-family: "Unbounded Variable", sans-serif; }
+.club-wordmark { font-size: 11px; }
+.leet-wordmark { font-size: 16px; }
+.topbar, .footer { background: #0e121a; }
+.map-controls .square-button { background: #1a1e29; color: #e6e9f2; }
+.map-controls .square-button:hover { background: #293143; }
+@media (prefers-reduced-motion: no-preference) {
+  .club-marker.is-selected .pin-circle::after { animation: locate 1.25s ease-out; }
+  @keyframes locate {
+    from { transform: scale(.9); opacity: .8; }
+    to { transform: scale(1.7); opacity: 0; }
+  }
+  .brand img { animation: brand-in 900ms var(--ease-soft); }
+  @keyframes brand-in { from { opacity: 0; transform: scale(.85); } }
+  .route-dialog[open] .route-options a { animation: card-enter 540ms 100ms var(--ease-soft) backwards; }
+  .route-dialog[open] .route-options a + a { animation-delay: 180ms; }
+  .route-button .icon { transition: transform 480ms var(--ease-soft); }
+  .route-button:hover .icon { transform: translateX(3px) rotate(-8deg); }
+}
+@media (max-width: 430px) {
+  .topbar { padding-inline: 14px; }
+  .city { gap: 3px; font-size: 10px; }
+  .brand > span { font-size: clamp(13px, 4vw, 17px); }
+  .hours { display: none; }
+  .brand small { letter-spacing: .8px; }
+  .pin-label { font-size: 11px; }
+}
+@media (max-width: 350px) {
+  .city .icon { display: none; }
 }

@@ -1,4 +1,4 @@
-// Coordinates and capacities: the linked club profiles, checked 11 December 2026.
+// Center capacity updated by owner on 13 December 2026. Other capacities and coordinates: the linked club profiles, checked 11 December 2026.
 // Branch colors supplied by the owner: green, blue, purple, lime, yellow, gray.
 export const clubs = [
   {
@@ -7,7 +7,7 @@ export const clubs = [
     area: "Центр",
     address: "Вайнера, 15А",
     detail: "2 этаж",
-    computers: 115,
+    computers: 113,
     phone: "+7 (343) 224-24-24",
     coords: [56.832176, 60.596684],
     color: "#45ce78",

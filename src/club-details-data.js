@@ -1,127 +1,96 @@
-// Equipment: LANGAME. Photos and social links: the matching Yandex business card.
-// Checked 12 December 2026; source links are retained with each club.
+// Center equipment and updated hall names supplied by the club on 13 December 2026.
+// Other equipment: LANGAME. Photos and contacts: Yandex Maps.
 export const clubDetails = {
   "vaynera": {
     "zones": [
       {
-        "name": "Standart",
-        "seats": 22,
+        "name": "Стандарт",
         "cpu": "AMD Ryzen 5 3600X",
         "gpu": "RTX 2070",
-        "ram": "16 Gb DDR4",
-        "storage": "Гибридная система",
-        "keyboard": "Dark Project",
-        "mouse": "Razer",
-        "headset": "LANGAME",
-        "chair": "Knight",
-        "monitor": "ASUS 27\" 165Гц",
-        "internet": ">1 Гбит",
-        "hz": 165
+        "ram": "16 ГБ",
+        "hz": 165,
+        "monitor": "ASUS 165 Гц",
+        "keyboard": "Dark Project Arena KD1",
+        "mouse": "Razer DeathAdder Essential / Zowie",
+        "headset": "LANGAME Zeus X"
       },
       {
-        "name": "VIP",
-        "seats": 6,
-        "cpu": "AMD Ryzen 7 9800x3D",
-        "gpu": "RTX 5080",
-        "ram": "32 Gb DDR5",
-        "storage": "Гибридная система",
-        "keyboard": "ASUS",
-        "mouse": "Razer",
-        "headset": "HyperX",
-        "chair": "Knight",
-        "monitor": "ASUS 24,5\" 380Гц",
-        "internet": ">1 Гбит",
-        "hz": 380
-      },
-      {
-        "name": "Cybersport",
-        "seats": 16,
+        "name": "Киберспорт",
         "cpu": "AMD Ryzen 5 9600X",
         "gpu": "RTX 5070",
-        "ram": "32 Gb DDR5",
-        "storage": "Гибридная система",
-        "keyboard": "Dark Project",
-        "mouse": "Razer",
-        "headset": "HyperX",
-        "chair": "Knight",
-        "monitor": "ASUS 23,8\" 240Гц",
-        "internet": ">1 Гбит",
-        "hz": 240
+        "ram": "32 ГБ",
+        "hz": 240,
+        "monitor": "ASUS 240 Гц",
+        "keyboard": "Dark Project Arena KD1",
+        "mouse": "Razer DeathAdder V3",
+        "headset": "HyperX Cloud 2"
       },
       {
-        "name": "Room 1-3",
-        "seats": 30,
+        "name": "Room 1–3",
         "cpu": "AMD Ryzen 5 9600X",
         "gpu": "RTX 5070",
-        "ram": "32 Gb DDR5",
-        "storage": "Гибридная система",
-        "keyboard": "Dark Project",
-        "mouse": "Razer",
-        "headset": "HyperX",
-        "chair": "Knight",
-        "monitor": "ASUS 23,8\" 240Гц",
-        "internet": ">1 Гбит",
-        "hz": 240
+        "ram": "32 ГБ",
+        "hz": 240,
+        "monitor": "ASUS 240 Гц",
+        "keyboard": "Dark Project Arena",
+        "mouse": "AJAZZ, Nacodex, Zowie, Razer",
+        "headset": "Dark Project HK1"
       },
       {
-        "name": "Bootcamp",
-        "seats": 12,
-        "cpu": "AMD Ryzen 7 9800x3D",
-        "gpu": "RTX 5080",
-        "ram": "32 Gb DDR5",
-        "storage": "Гибридная система",
-        "keyboard": "Dark Project",
-        "mouse": "Razer",
-        "headset": "HyperX",
-        "chair": "Knight",
-        "monitor": "ASUS 24,5\" 380Гц",
-        "internet": ">1 Гбит",
-        "hz": 380
-      },
-      {
-        "name": "Lounge",
-        "seats": 12,
+        "name": "Лаундж",
         "cpu": "AMD Ryzen 5 9600X",
         "gpu": "RTX 5070",
-        "ram": "32 Gb DDR5",
-        "storage": "Гибридная система",
-        "keyboard": "Dark Project",
-        "mouse": "Razer",
-        "headset": "HyperX",
-        "chair": "Knight",
-        "monitor": "ASUS 23,8\" 280Гц",
-        "internet": ">1 Гбит",
-        "hz": 280
+        "ram": "32 ГБ",
+        "hz": 400,
+        "monitor": "Thunderobot 400 Гц",
+        "keyboard": "Dark Project Landau",
+        "mouse": "Zowie S2",
+        "headset": "HyperX Cloud 2"
       },
       {
-        "name": "KatkaLounge",
-        "seats": 16,
-        "cpu": "AMD Ryzen 7 7800x3D",
+        "name": "Катка Лаундж",
+        "cpu": "AMD Ryzen 5 7600X3D",
         "gpu": "RTX 4070",
-        "ram": "32 Gb DDR5",
-        "storage": "Гибридная система",
-        "keyboard": "Dark Project",
-        "mouse": "Razer",
-        "headset": "HyperX",
-        "chair": "Knight",
-        "monitor": "ASUS 24,5\" 380Гц",
-        "internet": ">1 Гбит",
-        "hz": 380
+        "ram": "32 ГБ",
+        "hz": 380,
+        "monitor": "ASUS 380 Гц",
+        "keyboard": "Dark Project KD2",
+        "mouse": "Zowie S2",
+        "headset": "HyperX Cloud 2"
       },
       {
-        "name": "Solo",
-        "seats": 1,
+        "name": "Буткемп",
+        "cpu": "AMD Ryzen 7 9800X3D",
+        "gpu": "RTX 5080",
+        "ram": "32 ГБ",
+        "hz": 380,
+        "monitor": "ASUS 380 Гц",
+        "keyboard": "Dark Project KD2",
+        "mouse": "Zowie S2",
+        "headset": "HyperX Cloud 2"
+      },
+      {
+        "name": "Премиум",
+        "cpu": "AMD Ryzen 7 9800X3D",
+        "gpu": "RTX 5080",
+        "ram": "32 ГБ",
+        "hz": 380,
+        "monitor": "ASUS 380 Гц",
+        "keyboard": "Dark Project KD2",
+        "mouse": "Zowie S2",
+        "headset": "HyperX Cloud 3"
+      },
+      {
+        "name": "Дуо",
         "cpu": "Intel Core i5-13600KF",
         "gpu": "RTX 4070 Ti",
-        "ram": "16 Gb DDR5",
-        "storage": "Гибридная система",
-        "keyboard": "Dark Project",
-        "mouse": "Razer",
-        "headset": "HyperX",
-        "chair": "Knight",
-        "monitor": "MSI 27\" 320Гц",
-        "internet": ">1 Гбит",
-        "hz": 320
+        "ram": "16 ГБ",
+        "hz": 320,
+        "monitor": "MSI 2K 320 Гц",
+        "keyboard": "Dark Project KD2",
+        "mouse": "Zowie S2",
+        "headset": "HyperX Cloud 2",
+        "seats": 2
       }
     ],
     "socials": [
@@ -366,34 +335,16 @@ export const clubDetails = {
   "zhbi": {
     "zones": [
       {
-        "name": "Общий зал",
-        "seats": 40,
-        "cpu": "AMD Ryzen 5 7500F",
-        "gpu": "RTX 4060",
-        "ram": "32 Gb DDR5",
-        "storage": "Бездисковая система",
-        "keyboard": "HyperX",
-        "mouse": "Razer",
-        "headset": "HyperX",
-        "chair": "Knight",
-        "monitor": "ASUS 24\" 280Гц",
-        "internet": ">1 Гбит",
-        "hz": 280
+        "name": "Стандарт"
       },
       {
-        "name": "VIP",
-        "seats": 30,
-        "cpu": "AMD Ryzen 5 7500F",
-        "gpu": "RTX 4060",
-        "ram": "32 Gb DDR5",
-        "storage": "Бездисковая система",
-        "keyboard": "HyperX",
-        "mouse": "Razer",
-        "headset": "HyperX",
-        "chair": "Knight",
-        "monitor": "ASUS 24\" 380Гц",
-        "internet": ">1 Гбит",
-        "hz": 380
+        "name": "Киберспорт"
+      },
+      {
+        "name": "Лаундж"
+      },
+      {
+        "name": "Премиум"
       }
     ],
     "socials": [

@@ -1,3 +1,4 @@
+import { animatePanel, changePhoto } from "./motion.js";
 import { clubDetails } from "./club-details-data.js";
 import { phoneHref } from "./clubs.js";
 import "./details.css";
@@ -26,11 +27,11 @@ export function createDetailsPanel({ icon }) {
 
   function showPhoto(index) {
     const data = clubDetails[currentClub.id];
+    const direction = lightbox.open ? Math.sign(index - photoIndex) : 0;
     photoIndex = (index + data.photos.length) % data.photos.length;
     const photo = data.photos[photoIndex];
     // Keep controls mounted so keyboard focus survives photo changes.
-    lightbox.querySelector("img").src = photo.src;
-    lightbox.querySelector("img").alt = photo.alt;
+    changePhoto(lightbox.querySelector(".photo-view"), photo, direction);
     lightbox.querySelector(".photo-counter").textContent = `${photoIndex + 1} / ${data.photos.length}`;
   }
 
@@ -74,12 +75,12 @@ export function createDetailsPanel({ icon }) {
     open(club) {
       currentClub = club;
       const data = clubDetails[club.id];
-      const maxHz = Math.max(...data.zones.map((zone) => zone.hz));
+      const maxHz = Math.max(...data.zones.map((zone) => zone.hz ?? 0));
       panel.style.setProperty("--club-color", club.color);
       panel.innerHTML = `
         <header class="details-toolbar"><span><i></i> ${escape(club.name)} <b>/ ${escape(club.area)}</b></span>
           <button class="square-button" data-details-close aria-label="Закрыть страницу клуба" autofocus>${icon("close")}</button></header>
-        <div class="details-scroll">
+        <div class="details-scroll"><div class="scroll-content">
           <section class="details-hero">
             <img class="hero-image" src="${data.photos[0].src}" alt="${escape(data.photos[0].alt)}" fetchpriority="high"/>
             <div class="hero-shade"></div>
@@ -89,16 +90,16 @@ export function createDetailsPanel({ icon }) {
           </section>
           <div class="details-content">
             <div class="club-stats details-reveal"><div><strong>${club.computers}<small> ПК</small></strong><span>игровых мест</span></div>
-              <div><strong>${data.zones.length}</strong><span>зон на выбор</span></div><div><strong>24<small>/</small>7</strong><span>всегда открыто</span></div></div>
+              <div><strong>${data.zones.length}</strong><span>${data.zones.length < 5 ? "игровых зала" : "игровых залов"}</span></div><div><strong>24<small>/</small>7</strong><span>всегда открыто</span></div></div>
             <section class="zones-section details-reveal" aria-labelledby="zones-title">
-              <div class="section-heading"><div><span class="eyebrow">ВЫБИРАЙ СВОЙ СЕТАП</span><h2 id="zones-title">Игровые зоны</h2></div><span class="hz-badge">до ${maxHz} Гц</span></div>
-              <p class="section-description">Нажми на зону, чтобы посмотреть весь комплект.</p>
+              <div class="section-heading"><div><span class="eyebrow">ВЫБИРАЙ СВОЙ СЕТАП</span><h2 id="zones-title">Игровые зоны</h2></div>${maxHz ? `<span class="hz-badge">до ${maxHz} Гц</span>` : ""}</div>
+              <p class="section-description">${maxHz ? "Выбери зал, чтобы посмотреть характеристики ПК." : "Уточнить комплектацию и свободные места можно у администратора."}</p>
               <div class="zone-list">${data.zones.map((zone, i) => `
                 <details class="zone-card" name="club-zone">
-                  <summary><span class="zone-number">${String(i + 1).padStart(2, "0")}</span><span class="zone-summary"><span class="zone-title">${escape(zone.name)} <small>${zone.seats} ПК</small></span><span class="zone-preview">${escape(zone.gpu)}<i>·</i>${zone.hz} Гц</span></span><span class="zone-plus" aria-hidden="true">+</span></summary>
-                  <div class="zone-configuration"><dl>${specs.filter(([key]) => zone[key]).map(([key, label]) => `<div><dt>${label}</dt><dd>${escape(zone[key])}</dd></div>`).join("")}</dl></div>
+                  <summary><span class="zone-number">${String(i + 1).padStart(2, "0")}</span><span class="zone-summary"><span class="zone-title">${escape(zone.name)} ${zone.seats ? `<small>${zone.seats} ПК</small>` : ""}</span>${zone.gpu ? `<span class="zone-preview">${escape(zone.gpu)}<i>·</i>${zone.hz} Гц</span>` : ""}</span><span class="zone-plus" aria-hidden="true">+</span></summary>
+                  <div class="zone-configuration">${zone.cpu ? `<dl>${specs.filter(([key]) => zone[key]).map(([key, label]) => `<div><dt>${label}</dt><dd>${escape(zone[key])}</dd></div>`).join("")}</dl>` : `<a class="zone-contact" href="${phoneHref(club.phone)}">${icon("phone")} Позвонить в клуб · ${escape(club.phone)}</a>`}</div>
                 </details>`).join("")}</div>
-              <p class="equipment-source">Характеристики по <a href="${escape(club.source)}" ${external}>LANGAME ↗</a>. Актуальную комплектацию можно уточнить у клуба.</p>
+              ${club.id !== "vaynera" && maxHz ? `<p class="equipment-source">Характеристики по <a href="${escape(club.source)}" ${external}>LANGAME ↗</a>. Актуальную комплектацию можно уточнить у клуба.</p>` : ""}
             </section>
             <section class="gallery-section details-reveal" aria-labelledby="gallery-title"><div class="section-heading"><div><span class="eyebrow">АТМОСФЕРА ВНУТРИ</span><h2 id="gallery-title">Загляни в клуб</h2></div><span class="gallery-count">${data.photos.length} фото</span></div>
               <div class="club-gallery">${data.photos.map((photo, i) => `<button data-photo="${i}" aria-label="Открыть фото ${i + 1}"><img src="${photo.src}" alt="${escape(photo.alt)}" loading="lazy" width="500" height="333"/><span aria-hidden="true">↗</span></button>`).join("")}</div>
@@ -110,10 +111,11 @@ export function createDetailsPanel({ icon }) {
               <div class="social-links">${data.socials.map((social) => `<a href="${escape(social.url)}" ${external}><span class="social-symbol">${social.label === "ВКонтакте" ? "VK" : "↗"}</span>${social.label}<span>↗</span></a>`).join("")}</div>
             </section>
           </div>
-        </div>
+        </div></div>
         <footer class="details-footer"><span><i class="live-dot"></i> Открыто круглосуточно</span><button class="route-button" data-route="${club.id}">${icon("route")} Построить маршрут</button></footer>`;
       panel.showModal();
       panel.querySelector(".details-scroll").scrollTop = 0;
+      animatePanel(panel);
     },
   };
 }
